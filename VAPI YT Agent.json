@@ -1,0 +1,16 @@
+{
+  "name": "VAPI YT Agent",
+  "nodes": [],
+  "pinData": {},
+  "connections": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d35bc9d8-5585-4ed0-b078-a3749593037c",
+  "meta": {
+    "instanceId": "3995614c53330b8235732b6439f4722022fa77b84f9cd17e44c49abe50c94c1f"
+  },
+  "id": "UNgslmpQQddp9oV1",
+  "tags": []
+}

@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "date": {
+      "description": "Check availability for a certain date, e.g. \"2025-08-12T17:00:00+02:00\". Timezone is Europe/Berlin.",
+      "type": "string",
+      "default": ""
+    },
+    "name": {
+      "description": "The name of the patient.",
+      "type": "string",
+      "default": ""
+    },
+    "note": {
+      "description": "any note that might be interesting for the doctor. Don't ask specificially for it but if the patient mentions something important just note it here too.",
+      "type": "string",
+      "default": ""
+    },
+    "Phone": {
+      "description": "That's the phone number of the patient booking the appointment.",
+      "type": "string",
+      "default": ""
+    }
+  },
+  "required": [
+    "date",
+    "name",
+    "Phone"
+  ]
+}

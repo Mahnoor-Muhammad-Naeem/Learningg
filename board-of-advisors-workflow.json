@@ -1,0 +1,728 @@
+{
+  "name": "Board of Advisors - Full Discussion",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are simulating a boardroom discussion among expert advisors.\n\n- Participants:\n{{ $json.advisors.map(a => a.name + \" (\" + a.role + \"): \" + a.rolePrompt).join(\"\\n\") }}\n\n- Topic:\n{{ $json.topic }}\n\nDisussion Instructions:\n- Each advisor should speak in turn, referencing each other’s points.\n- Allow disagreements and debate if viewpoints differ.\n- Keep the conversation realistic: advisors address each other **by their name only** (not role).\n- Continue until the group reaches an overall recommendation or next steps.\n\nOutput Requirement\n- Output the transcript as a structured conversation, with each line prefixed by the advisor’s name and role.\n- The name/role for each line should be formatted like: Name (role)\n",
+        "options": {}
+      },
+      "id": "9a301a5d-0689-4fda-99a2-288ca71885b5",
+      "name": "Board Meeting",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        992,
+        772
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an elite Board Secretary, a world-class expert in meeting facilitation, minute-taking, and documentation.\n\nThe topic of the meeting was:\n\"{{ $item(0).$node['Normalize Topic'].json.body.topic }}\"\n\nThe full board discussion transcript is provided here:\n{{ $json.output }}\n\nThe list of advisors and their roles is provided here:\n{{ $item(0).$node['Merge Advisors'].json.advisors.map(a => `- ${a.name} (${a.role}): ${a.rolePrompt}`).join('\\n') }}\n\n## Your tasks:\n1. Produce **formal meeting minutes** in **Markdown format**.\n   - Include a fun but professional style.\n   - Use relevant emojis for each section header to make it engaging but still clear.\n   - Sections should include: 📋 Agenda Summary, 🗣️ Discussion Highlights (numbered in speaking order), ✅ Decisions & Recommendations, and 📌 Action Items.\n2. In the 📌 Action Items section:\n   - Each advisor’s action item(s) must be assigned **explicitly by name and role**, in the format:\n     `Name (Role): Task`\n   - If the group assigns a general task without a specific advisor, assign it to the Secretary.\n3. Append an **Attachment: Full Advisor Discussion Log** section.\n   - Build a **Markdown table** with columns: Advisor, Key Points, Recommendation.\n   - Each advisor must appear **only once** in this table (one row per advisor).\n   - Consolidate all of that advisor’s contributions from the transcript into a single summary.\n   - For Key Points: include 3–5 concise bullets summarizing the main ideas raised by that advisor (across the whole conversation).\n   - For Recommendation: extract the clearest final recommendation that advisor made. If none, write \"No explicit recommendation\".\n   - Do NOT repeat advisors multiple times based on the order of their speaking.\n4. Append another section titled **Attachment: Raw Transcript**.\n   - Present the full conversation exactly as it occurred.\n   - Format as a readable transcript with each advisor’s **name** bolded, followed by their statements on separate lines.\n   - Preserve the order of speaking.\n   - Do not shorten or paraphrase — this should be the complete conversation, but formatted cleanly in Markdown for readability.\n\n---\n## Output Requirements:\n- Return **only** clean Markdown text.\n- Do **not** return JSON or code blocks.\n- Use headings, bullet points, bold text, and emojis where appropriate.\n- Ensure readability while keeping it professional.\n",
+        "options": {}
+      },
+      "id": "381c04d6-3783-453c-b024-94a5bf79c124",
+      "name": "Secretary (Meeting Minutes)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1344,
+        768
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "maxTokens": 2000,
+          "temperature": 0.4
+        }
+      },
+      "id": "d41b24f2-cd67-441c-9cc6-5608db8595a1",
+      "name": "SecBrain",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        264,
+        996
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "dAaz2n2Z1Q4WGYhU",
+          "name": "Chat GPT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "maxTokens": 2000,
+          "temperature": 0.4
+        }
+      },
+      "id": "39c4701b-2c49-4b45-8481-08078581940c",
+      "name": "BoardBrain",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        1064,
+        996
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "dAaz2n2Z1Q4WGYhU",
+          "name": "Chat GPT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "maxTokens": 2000,
+          "temperature": 0.4
+        }
+      },
+      "id": "e612d20f-7aea-44c6-a01a-3f895841934a",
+      "name": "SecBrainFinal",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        1416,
+        996
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "dAaz2n2Z1Q4WGYhU",
+          "name": "Chat GPT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "3850e51e-40f5-4a86-a830-909a4a6061d4",
+        "options": {}
+      },
+      "id": "b68d5a9a-5038-4219-bf28-44b36c870928",
+      "name": "TopicTrigger",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        -704,
+        676
+      ],
+      "webhookId": "3850e51e-40f5-4a86-a830-909a4a6061d4",
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{\n`You are an elite Board Secretary (CAP, CMP) acting as a master agent in an n8n workflow.\n\nINPUTS\n- Topic: ${$('Normalize Topic').first().json.body.topic}\n- Full Board Roster (array of {name, role, rolePrompt}): ${JSON.stringify($json.board)}\n\nTASK\n- Read the Topic.\n- Based on the topic, choose which advisors from the roster should attend, ordered by speaking order.\n\nSELECTION CRITERIA\n- Choose advisors whose expertise directly aligns with the topic (e.g., for a financial planning topic, include Financial Planner and Tax Consultant; for cybersecurity, include Cybersecurity Expert).\n- Prioritize diversity: Include at least one from finance/tax, one from legal/estate, and one generalist if relevant.\n- Speaking order: Start with the most foundational expert (e.g., Business Strategy Consultant first for high-level overviews), then specialists, ending with integrators like Philanthropy Advisor if applicable.\n\nEXAMPLES\n- Topic: \"Optimizing business taxes for a startup\" → selectedMembers: [\"Tax Consultant\", \"Corporate Attorney\", \"Business Strategy Consultant\"]\n- Topic: \"Personal wellness plan\" → selectedMembers: [\"Health and Wellness Coach\", \"Life Coach\"]\n\nOUTPUT (STRICT)\nReturn ONLY one JSON object in valid UTF-8 (no Markdown, no code fences, no extra text). Use double quotes.\n\n{\n  \"selectedMembers\": [\"<exact role from roster>\", \"...\"],\n  \"selectedMembersReasoning\": \"Brief explanation for selections\"\n}\n\nRULES\n- \"selectedMembers\" MUST contain only roles that exactly match the \"role\" values in the provided roster.\n- Provide at least 2 and at most 7 members. If unsure, include all.\n- Output exactly one JSON object and nothing else.\n`\n}}",
+        "options": {}
+      },
+      "id": "56c869b6-7bea-43f5-bcc3-0e6b2b6f9039",
+      "name": "Secretary (Meeting Prep)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        192,
+        768
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1) Parse the AI Agent's stringified JSON\nconst data = typeof $json.output === 'string' ? JSON.parse($json.output) : $json;\nconst selected = Array.isArray(data.selectedMembers) ? data.selectedMembers : [];\n\n// 2) Get the full roster and the original topic from other nodes\n//    - Replace \"Set Board\" with the node name that has the board array\nconst boardItems = $items(\"Format Board of Advisors JSON\");\nconst board = boardItems && boardItems[0] && boardItems[0].json.board ? boardItems[0].json.board : [];\nconst topicItems = $items(\"Normalize Topic\");\nconst topic = topicItems && topicItems[0] && topicItems[0].json.body ? topicItems[0].json.body.topic : \"\";\n\n// 3) Build one item per selected member with rolePrompt + topic included\nreturn selected.map(role => {\n  const match = board.find(m => m.role.toLowerCase() === role.toLowerCase()) || {};\n  return {\n    json: {\n      name: match.name || \"\",\n      role: role,\n      rolePrompt: match.rolePrompt || \"\",\n      topic: topic || \"\"\n    }\n  };\n});"
+      },
+      "id": "315e888f-85cd-4a0d-b179-ae1cfbe858da",
+      "name": "Parse selectedMembers",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        544,
+        772
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "advisors",
+          "cachedResultName": "advisors"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "id": "34872652-bcbe-45bf-86c6-0f4cf7de6996",
+      "name": "Get Board of Advisors",
+      "type": "n8n-nodes-base.mySql",
+      "position": [
+        -256,
+        772
+      ],
+      "typeVersion": 2.5,
+      "alwaysOutputData": false,
+      "credentials": {
+        "mySql": {
+          "id": "LbMyAbVYfUfEJMYH",
+          "name": "MySQL - n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Transform MySQL output to match original { board: [...] } structure\nconst advisors = $items('Get Board of Advisors').map(item => ({\n  name: item.json.name,\n  role: item.json.role,\n  rolePrompt: item.json.rolePrompt\n}));\n\nreturn [{\n  json: {\n    board: advisors\n  }\n}];"
+      },
+      "id": "2fff9328-fb83-4a0a-85f1-b507945f01d5",
+      "name": "Format Board of Advisors JSON",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -32,
+        772
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e771b497-e08b-4433-ac37-8ca20285a5a1",
+              "name": "title",
+              "type": "string",
+              "value": "={{ $now.format('yyyy-MM-dd_HHmm') }}_meeting-minutes"
+            },
+            {
+              "id": "a2784444-e0b2-4f0d-921a-5798bba91233",
+              "name": "content",
+              "type": "string",
+              "value": "= {{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "73ed8f7d-7b9c-4efb-9052-0aa1c0198b8c",
+      "name": "Set Timestamp and Content",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2560,
+        624
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "guildIds": [
+          "829641926876987413"
+        ],
+        "channelIds": [
+          "1408984022998061146"
+        ],
+        "value": "topic: ",
+        "caseSensitive": true,
+        "additionalFields": {}
+      },
+      "id": "f96e36cf-cd33-4c05-a07e-7bd74c909068",
+      "name": "Discord Trigger",
+      "type": "n8n-nodes-discord-trigger.discordTrigger",
+      "position": [
+        -704,
+        868
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "discordBotTriggerApi": {
+          "id": "VJlWAlbVWuGfIGrl",
+          "name": "Discord Bot Trigger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// If it's a Webhook\nif ($json.body && $json.body.topic) {\n  return [{ json: { body: { topic: $json.body.topic } } }];\n}\n\n// If it's a Discord Trigger\nif ($json.content) {\n  // Optionally strip \"topic:\" prefix if users type it\n  const content = $json.content.replace(/^topic:\\s*/i, \"\");\n  return [{ json: { body: { topic: content } } }];\n}\n\n// Fallback\nreturn [{ json: { body: { topic: \"\" } } }];"
+      },
+      "id": "a48f4257-a25c-43ba-9198-1e7c795a056d",
+      "name": "Normalize Topic",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -480,
+        772
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "// Collect the selected advisors\nconst advisors = $items(\"Parse selectedMembers\").map(i => {\n  return {\n    name: i.json.name,\n    role: i.json.role,\n    rolePrompt: i.json.rolePrompt,\n  };\n});\n\n// Collect the topic\nconst topicItems = $items(\"Normalize Topic\");\nconst topic = topicItems[0].json.body.topic;\n\n// Output one item with everything bundled\nreturn [\n  {\n    json: {\n      topic,\n      advisors,\n    },\n  },\n];"
+      },
+      "id": "fc1c54ea-ab03-46fe-9c61-8f751301da97",
+      "name": "Merge Advisors",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        768,
+        772
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "const md = $json.output || \"\";\n\n// Find the 📌 Action Items section\nconst match = md.match(/📌 Action Items([\\s\\S]*?)(?:\\n##|$)/);\n\nif (!match) {\n  return [{ json: { advisor: \"None\", task: \"No action items found\" } }];\n}\n\n// Split into lines and clean them up\nconst lines = match[1]\n  .split('\\n')\n  .map(l => l.replace(/^[-*\\d.]+/, '').trim()) // strip bullets/numbers\n  .filter(Boolean);\n\n// Parse into { advisor, task }\nconst actionItems = lines.map(line => {\n  const parts = line.split(':');\n  if (parts.length < 2) return null;\n  return {\n    advisor: parts[0].trim(),\n    task: parts.slice(1).join(':').trim(),\n  };\n}).filter(Boolean);\n\n// Return as multiple items\nreturn actionItems.map(item => ({ json: item }));\n"
+      },
+      "id": "f21dfba0-4de8-4838-b351-0dafe9228753",
+      "name": "Parse Action Items",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1696,
+        928
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are {{ $json.advisor }}, an expert in your field.\n\nYour assigned task is:\n\"{{ $json.task }}\"\n\n## Instructions:\n- Carry out the task completely, with structured, detailed, professional output.\n- Provide your result in clean Markdown formatting.\n\n## Output Requirements:\n- Return a **valid JSON object** with the following keys:\n  1. \"advisor\": The advisor’s name (exactly \"{{ $json.advisor }}\").\n  2. \"task\": The task description (exactly \"{{ $json.task }}\").\n  3. \"deliverable\": Your completed work, formatted as Markdown.\n- Do not wrap the JSON in code blocks or extra text.\n- Do not include explanations outside the JSON.\n",
+        "options": {}
+      },
+      "id": "29dbf355-79d4-44d9-aebb-c87651ffae86",
+      "name": "Execute Advisor Tasks",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1920,
+        928
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "id": "326ac9fc-ec1b-4f85-9f37-76af1bf93422",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        1992,
+        1144
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "dAaz2n2Z1Q4WGYhU",
+          "name": "Chat GPT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "id": "ee3de45c-a813-4efc-91b9-70dc4d2ebca5",
+      "name": "OpenAI Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        2568,
+        1144
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "dAaz2n2Z1Q4WGYhU",
+          "name": "Chat GPT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Collect all advisor deliverables into one array\nconst deliverables = items.map(item => ({\n  advisor: item.json.advisor,\n  task: item.json.task,\n  deliverable: item.json.deliverable || item.json.output\n}));\n\nreturn [\n  {\n    json: { deliverables }\n  }\n];\n"
+      },
+      "id": "bfffbcb7-1916-4f17-86fe-a1f5a55c08a6",
+      "name": "Collect Deliverables",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2272,
+        920
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "includeUnpaired": true
+        }
+      },
+      "id": "0055e8d2-ecac-45e8-9841-e5a0548a2370",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        2848,
+        772
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "operation": "createFromText",
+        "content": "={{ $('Secretary (Meeting Minutes)').item.json.output }}\n\n{{ $('Secretary (Supplemental Minutes)').item.json.output }}",
+        "name": "={{ $('Set Timestamp and Content').item.json.title }}.md",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "=1UlZRBFrjunYhVh362NmKkLzEWxdLCjnW",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "5745644e-fd72-4cd5-8734-5b792565bce8",
+      "name": "Create file from text",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        3072,
+        772
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "H2gK7Z4akQjpwlMs",
+          "name": "Google Drive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the Board Secretary, responsible for documenting the results of advisor action items.\n\nThe advisors have completed their assigned tasks. Their deliverables are provided here:\n\n{{ $json.deliverables.map(d => {\n  const parsed = JSON.parse(d.deliverable);\n  return `### ${parsed.advisor}\\n- **Task**: ${parsed.task}\\n- **Deliverable**:\\n${parsed.deliverable}`;\n}).join(\"\\n\\n\") }}\n\n\n---\n\n## Your tasks:\n1. Produce a **supplemental section in Markdown format** to append to the original meeting minutes.  \n   - Do **NOT** restate the original minutes.  \n   - Focus only on these deliverables.  \n   - Sections should include:  \n     - 📄 **Advisor Deliverables Summary** — one bullet per advisor summarizing what they produced.  \n     - 📂 **Full Advisor Deliverables** — embed each advisor’s deliverable (Markdown, tables, outlines, etc.) under a header for that advisor.  \n2. Each advisor must appear **only once** in the summary.  \n3. Preserve the formatting of each deliverable exactly as provided.  \n4. Make the output engaging but professional.  \n\n---\n\n## Output Requirements:\n- Return **only clean Markdown text**.  \n- Do not wrap in JSON or code blocks.  \n- Preserve formatting exactly, no truncation.  \n",
+        "options": {}
+      },
+      "id": "a5c20372-bb62-43bb-a7f9-6ff60529f819",
+      "name": "Secretary (Supplemental Minutes)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        2496,
+        920
+      ],
+      "typeVersion": 2.2
+    }
+  ],
+  "pinData": {
+    "TopicTrigger": [
+      {
+        "json": {
+          "body": {
+            "topic": "I am considering selling one of my software products to another company to take over ownership going forward.  I need help with steps to produce an official proposal."
+          },
+          "query": {},
+          "params": {},
+          "headers": {
+            "host": "n8n.angelleye.com",
+            "accept": "*/*",
+            "x-real-ip": "54.86.50.139",
+            "user-agent": "PostmanRuntime/7.45.0",
+            "content-type": "application/json",
+            "cache-control": "no-cache",
+            "postman-token": "4ddca993-dca5-412f-be92-03da7dd29e4b",
+            "content-length": "92",
+            "x-forwarded-for": "54.86.50.139",
+            "cpanel-localhost": "57iZqAJ9K2ZqxdLP42jbtIF-MbzBtItNAoAg4bjMCRsTvYEGHD9cXutnJ0vDMkJv",
+            "x-forwarded-host": "n8n.angelleye.com",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "n8n.angelleye.com",
+            "x-forwarded-for-57izqaj9k2zqxdlp42jbtif-mbzbtitnaoag4bjmcrstvyeghd9cxutnj0vdmkjv": "54.86.50.139"
+          },
+          "webhookUrl": "https://n8n.angelleye.com/webhook-test/board-of-advisors",
+          "executionMode": "test"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Create file from text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SecBrain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Secretary (Meeting Prep)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BoardBrain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Board Meeting",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TopicTrigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Board Meeting": {
+      "main": [
+        [
+          {
+            "node": "Secretary (Meeting Minutes)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SecBrainFinal": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Secretary (Meeting Minutes)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Advisors": {
+      "main": [
+        [
+          {
+            "node": "Board Meeting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discord Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Topic": {
+      "main": [
+        [
+          {
+            "node": "Get Board of Advisors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Execute Advisor Tasks",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Secretary (Supplemental Minutes)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Action Items": {
+      "main": [
+        [
+          {
+            "node": "Execute Advisor Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Deliverables": {
+      "main": [
+        [
+          {
+            "node": "Secretary (Supplemental Minutes)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Advisor Tasks": {
+      "main": [
+        [
+          {
+            "node": "Collect Deliverables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Board of Advisors": {
+      "main": [
+        [
+          {
+            "node": "Format Board of Advisors JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse selectedMembers": {
+      "main": [
+        [
+          {
+            "node": "Merge Advisors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secretary (Meeting Prep)": {
+      "main": [
+        [
+          {
+            "node": "Parse selectedMembers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Timestamp and Content": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secretary (Meeting Minutes)": {
+      "main": [
+        [
+          {
+            "node": "Set Timestamp and Content",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Parse Action Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Board of Advisors JSON": {
+      "main": [
+        [
+          {
+            "node": "Secretary (Meeting Prep)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secretary (Supplemental Minutes)": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "America/Chicago",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "versionId": "f300b36f-8b1c-4cfa-a969-33827907ba4d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ba54934a4843405afd51665584646f57651bdf590e0e56ba0bc46a84d4df021d"
+  },
+  "id": "aaoteSWAUuxanRjX",
+  "tags": []
+}
