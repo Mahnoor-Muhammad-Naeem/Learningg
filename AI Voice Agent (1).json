@@ -1,0 +1,52 @@
+{
+  "name": "AI Voice Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Contact us",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "What is your name?",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What is your email?",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What is your phone number? (include your country code with the \"+\" in front)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What is your reason for contacting us?",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bcfea45a-3d52-4261-88ab-edff608dfa01",
+      "name": "On form submission",
+      "webhookId": "755f9def-8937-4ebf-b03c-ffeee2b4bc5e"
+    }
+  ],
+  "pinData": {},
+  "connections": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "eac4d569-84d5-4fb1-9f08-42afb9547f20",
+  "meta": {
+    "instanceId": "3995614c53330b8235732b6439f4722022fa77b84f9cd17e44c49abe50c94c1f"
+  },
+  "id": "w5bU3Uurcd6mDRg9",
+  "tags": []
+}

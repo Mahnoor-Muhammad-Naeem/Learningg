@@ -1,14 +1,88 @@
 {
   "name": "VAPI YT Agent",
-  "nodes": [],
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "192675cf-804d-4f9f-9cc4-4a82bdd82022",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -464,
+        -160
+      ],
+      "id": "f92d2aca-2011-40a2-91df-cf72eeb5d448",
+      "name": "calendar_slots",
+      "webhookId": "192675cf-804d-4f9f-9cc4-4a82bdd82022",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "en.pk#holiday@group.v.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Holidays in Pakistan"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        -256,
+        -160
+      ],
+      "id": "c1302085-bad6-4a8e-a7c0-1852e24ce183",
+      "name": "Create an event2",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "VjGwpQKIx8jXOhf8",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        -112
+      ],
+      "id": "9ced9c92-cd96-488e-8b97-81bd96b4e53b",
+      "name": "Code"
+    }
+  ],
   "pinData": {},
-  "connections": {},
+  "connections": {
+    "calendar_slots": {
+      "main": [
+        [
+          {
+            "node": "Create an event2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event2": {
+      "main": [
+        []
+      ]
+    }
+  },
   "active": false,
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "d35bc9d8-5585-4ed0-b078-a3749593037c",
+  "versionId": "1491f101-6cd5-4e4b-95af-3f8df15c8a60",
   "meta": {
+    "templateCredsSetupCompleted": true,
     "instanceId": "3995614c53330b8235732b6439f4722022fa77b84f9cd17e44c49abe50c94c1f"
   },
   "id": "UNgslmpQQddp9oV1",

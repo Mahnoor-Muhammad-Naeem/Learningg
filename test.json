@@ -1,0 +1,377 @@
+{
+  "name": "test",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "3b755f1d-9fcb-44f4-a361-127b5e49151e",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1344,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "location",
+              "value": "53.4808,-2.2426"
+            },
+            {
+              "name": "radius",
+              "value": "50000"
+            },
+            {
+              "name": "keyword",
+              "value": "garden centre"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "59fb0f02-9474-4f13-b406-1d688f3f08d8",
+      "name": "Set Search Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        -1104,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://maps.googleapis.com/maps/api/place/nearbysearch/json",
+        "options": {},
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "key",
+              "value": "AIzaSyC1V3p0k-87ESy0Q-aKLYN4I-onBXiTpH8"
+            },
+            {
+              "name": "location",
+              "value": "={{ $json.location }}"
+            },
+            {
+              "name": "keyword",
+              "value": "={{ $json.keyword }}"
+            },
+            {
+              "name": "radius",
+              "value": "={{ $json.radius }}"
+            }
+          ]
+        }
+      },
+      "id": "6c9818ca-3ce3-40d2-bce9-f1b085647adb",
+      "name": "Get Places (Nearby Search)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const out = [];\nconst results = items[0].json.results || [];\nfor (const r of results) {\n  out.push({\n    json: {\n      place_id: r.place_id,\n      business_name: r.name,\n      address: r.vicinity || r.formatted_address || '',\n      lat: r.geometry && r.geometry.location ? r.geometry.location.lat : null,\n      lng: r.geometry && r.geometry.location ? r.geometry.location.lng : null\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "728702e5-e71a-407d-a934-cf948d41745e",
+      "name": "Flatten Places Results",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "891a62a5-e041-4b6e-8001-4f9df9897c7e",
+      "name": "Split In Batches",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://maps.googleapis.com/maps/api/place/details/json",
+        "options": {}
+      },
+      "id": "a1899efa-7034-4190-8f43-d7cea8174335",
+      "name": "Get Place Details",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const detail = items[0].json.result || {};\n// merge place details into current item\nreturn [\n  {\n    json: {\n      place_id: $items(\"Split In Batches\")[0].json.place_id,\n      business_name: $items(\"Split In Batches\")[0].json.business_name,\n      address: detail.formatted_address || $items(\"Split In Batches\")[0].json.address || '',\n      phone: detail.formatted_phone_number || '',\n      website: detail.website || '',\n      lat: $items(\"Split In Batches\")[0].json.lat,\n      lng: $items(\"Split In Batches\")[0].json.lng\n    }\n  }\n];"
+      },
+      "id": "51cb8d19-664a-4669-aee0-84d823f70e2d",
+      "name": "Merge Place Details",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.company-information.service.gov.uk/search/companies",
+        "options": {}
+      },
+      "id": "f83cf600-4337-4bb6-9029-7ce8188f1fb8",
+      "name": "Companies House Lookup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        416,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const original = $items(\"Merge Place Details\")[0].json;\nconst ch = items[0].json || {};\nlet status = '';\nlet company_number = '';\nif (ch.items && ch.items.length > 0) {\n  status = ch.items[0].company_status || '';\n  company_number = ch.items[0].company_number || '';\n}\nreturn [\n  {\n    json: {\n      ...original,\n      company_status: status,\n      company_number\n    }\n  }\n];"
+      },
+      "id": "ea048584-7fb3-4008-aff1-75e8ccf9162e",
+      "name": "Attach Company Status",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        656,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.hunter.io/v2/domain-search",
+        "options": {}
+      },
+      "id": "eca74768-1785-4b41-9864-bbf8e672593b",
+      "name": "Get Contact (Hunter)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        912,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const base = $items(\"Attach Company Status\")[0].json;\nconst hunter = items[0].json && items[0].json.data ? items[0].json.data : {};\nlet contactName = '';\nlet contactEmail = '';\nlet contactPosition = '';\nif (hunter.emails && hunter.emails.length > 0) {\n  const first = hunter.emails[0];\n  contactEmail = first.value || '';\n  contactName = ((first.first_name || '') + ' ' + (first.last_name || '')).trim();\n  contactPosition = first.position || '';\n}\nreturn [\n  {\n    json: {\n      ...base,\n      contact_name: contactName,\n      contact_role: contactPosition,\n      contact_email: contactEmail\n    }\n  }\n];"
+      },
+      "id": "1aac2b94-55fe-4243-ad34-e98e254ac35b",
+      "name": "Attach Contact Info",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "return items.map(item => {\n  return {\n    json: {\n      \"Business Name\": item.json.business_name || '',\n      \"Address\": item.json.address || '',\n      \"Phone\": item.json.phone || '',\n      \"Website\": item.json.website || '',\n      \"Company Status\": item.json.company_status || '',\n      \"Company Number\": item.json.company_number || '',\n      \"Contact Name\": item.json.contact_name || '',\n      \"Contact Role\": item.json.contact_role || '',\n      \"Contact Email\": item.json.contact_email || ''\n    }\n  };\n});"
+      },
+      "id": "46664fde-de49-480b-b01b-c8c932c22546",
+      "name": "Prepare Sheet Row",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1408,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": "1YOUR_GOOGLE_SHEET_ID",
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "40eabdb0-d486-4cbf-8d0b-5003359c2582",
+      "name": "Append to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [
+        1664,
+        -80
+      ],
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Search Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Search Config": {
+      "main": [
+        [
+          {
+            "node": "Get Places (Nearby Search)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Places (Nearby Search)": {
+      "main": [
+        [
+          {
+            "node": "Flatten Places Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flatten Places Results": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split In Batches": {
+      "main": [
+        [
+          {
+            "node": "Get Place Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Place Details": {
+      "main": [
+        [
+          {
+            "node": "Merge Place Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Place Details": {
+      "main": [
+        [
+          {
+            "node": "Companies House Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Companies House Lookup": {
+      "main": [
+        [
+          {
+            "node": "Attach Company Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Company Status": {
+      "main": [
+        [
+          {
+            "node": "Get Contact (Hunter)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Contact (Hunter)": {
+      "main": [
+        [
+          {
+            "node": "Attach Contact Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Contact Info": {
+      "main": [
+        [
+          {
+            "node": "Prepare Sheet Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Sheet Row": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Google Sheet": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9ae8577f-aa08-4113-9839-7f266320f090",
+  "meta": {
+    "instanceId": "3995614c53330b8235732b6439f4722022fa77b84f9cd17e44c49abe50c94c1f"
+  },
+  "id": "RgMoKPpZtJz7o34q",
+  "tags": []
+}

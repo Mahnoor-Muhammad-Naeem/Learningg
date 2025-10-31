@@ -1,0 +1,45 @@
+{
+  "name": "aidapt assignments",
+  "nodes": [
+    {
+      "parameters": {
+        "team": "9012897228",
+        "events": [
+          "taskCreated",
+          "taskUpdated"
+        ],
+        "filters": {
+          "listId": "90125157253"
+        }
+      },
+      "type": "n8n-nodes-base.clickUpTrigger",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        -144
+      ],
+      "id": "0e915dc0-49ee-4637-95de-b6ad03988588",
+      "name": "ClickUp Trigger",
+      "webhookId": "69f2bc7d-3452-41d7-a5a4-645ca947ae99",
+      "credentials": {
+        "clickUpApi": {
+          "id": "Q3YpLMnI6IFtg7DQ",
+          "name": "ClickUp account 4"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "36537449-9b95-4085-b0ee-3f2f0bb5b1cd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3995614c53330b8235732b6439f4722022fa77b84f9cd17e44c49abe50c94c1f"
+  },
+  "id": "JFdWW4IoQx95aQK6",
+  "tags": []
+}

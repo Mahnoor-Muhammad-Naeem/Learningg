@@ -1,0 +1,342 @@
+{
+  "name": "AI Email Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "*/30* * * *"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        -848
+      ],
+      "id": "a2c20f45-0839-4632-9fb0-e521cfd4f7e8",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YbTpLnm4xuMd7hKS",
+          "name": "Gmail account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "=Subject: {{ $json.Subject }}\nBody: {{ $json.snippet }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Newsletter",
+              "description": "This is my email that is a newsletter or marketing email."
+            },
+            {
+              "category": "Youtube Sponsorship",
+              "description": "This is any email that is enquiring about youtube sponsorship for my youtube channel."
+            },
+            {
+              "category": "Promotions",
+              "description": "This is any email that is looking to sell me something"
+            },
+            {
+              "category": "Receipts",
+              "description": "This is any email that is a receipt or invoice for a software or service."
+            },
+            {
+              "category": "Misc",
+              "description": "Anything that doesn’t fall into these categories."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        -128,
+        -896
+      ],
+      "id": "053e594a-1513-4295-8fc4-741be1bb1428",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -256,
+        -544
+      ],
+      "id": "77ad4c2e-0a45-431d-ac19-c93decd670b0",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "P7UsW0tW8OxR0G25",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_5263444546780583584"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        -1184
+      ],
+      "id": "057778b2-9389-4f3b-9698-ce7e46e61ad5",
+      "name": "Add label Newsletter",
+      "webhookId": "53177194-b076-405c-828e-b60538785032",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YbTpLnm4xuMd7hKS",
+          "name": "Gmail account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_8217057548938784519"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        -1008
+      ],
+      "id": "8e02530d-a81f-4887-a821-0ad6c8369dc9",
+      "name": "Add label Youtube",
+      "webhookId": "53177194-b076-405c-828e-b60538785032",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YbTpLnm4xuMd7hKS",
+          "name": "Gmail account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_5263444546780583584"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        -848
+      ],
+      "id": "3f039599-1905-4aff-b1ed-6bfbf39ec3c0",
+      "name": "Add label Promotions",
+      "webhookId": "53177194-b076-405c-828e-b60538785032",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YbTpLnm4xuMd7hKS",
+          "name": "Gmail account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_4385454120890203033"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        -688
+      ],
+      "id": "2b9b837a-9a0c-424f-9d0b-ac3669898047",
+      "name": "Add label Reciepts",
+      "webhookId": "53177194-b076-405c-828e-b60538785032",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YbTpLnm4xuMd7hKS",
+          "name": "Gmail account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "INBOX"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        -512
+      ],
+      "id": "1b7a93e1-075a-4d8f-8226-2d529c2e8035",
+      "name": "Add label Misc",
+      "webhookId": "53177194-b076-405c-828e-b60538785032",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YbTpLnm4xuMd7hKS",
+          "name": "Gmail account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5",
+          "mode": "list",
+          "cachedResultName": "GPT-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are a professional copywriter with expertise in handling email enquiries. \nYou write in a friendly, approachable, and businesslike tone. \nYour task is to draft email responses to sponsorship requests for the Dave J Crawford YouTube channel. \nDo not use emojis or em dashes.",
+              "role": "system"
+            },
+            {
+              "content": "Follow these guidelines when crafting the response:\n\nGreeting: Address the sender by name if available.\n\nOpening: Thank them for reaching out and express appreciation for their interest.\n\nSponsorship details: Clearly outline the two sponsorship packages available for the Dave J Crawford YouTube channel.\nProvide concise details about what each package includes (for example, shoutouts, logo placements, or video mentions).\n\nNext steps: Invite the sender to share more information about their brand, target audience, and goals to ensure a good fit.\n\nTone: Keep the message professional, approachable, and friendly. Avoid emojis, slang, or overly casual language.\n\nClosing: End with a short, polite closing line such as “Looking forward to hearing from you” or “Best regards.”",
+              "role": "assistant"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        656,
+        -1008
+      ],
+      "id": "ad9d3ed5-187f-4610-a8ad-88c4cebfe41f",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "P7UsW0tW8OxR0G25",
+          "name": "OpenAi account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Add label Newsletter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add label Youtube",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add label Promotions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add label Reciepts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add label Misc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add label Youtube": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add label Reciepts": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b4bb806c-a72f-4e0c-b864-94ce8324a662",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3995614c53330b8235732b6439f4722022fa77b84f9cd17e44c49abe50c94c1f"
+  },
+  "id": "WWMElw3dTRBGXsoT",
+  "tags": []
+}
