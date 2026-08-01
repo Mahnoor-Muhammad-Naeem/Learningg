@@ -1,0 +1,621 @@
+{
+  "name": "AI Voice Call Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1eed4546-4a31-4aef-93ed-74c48be1bf27",
+              "name": "maxLeads",
+              "value": "10",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1488,
+        -240
+      ],
+      "id": "aaf41ecb-9766-43e8-9f12-48ebefc4b84d",
+      "name": "Set constants"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -144,
+        -240
+      ],
+      "id": "e8927400-2d2d-4f7a-84bb-f6fadf8ac198",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "6812d943-0cf9-4984-8da4-a3548ad23c0a",
+      "name": "Split In Batches",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 1,
+      "position": [
+        -816,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1fLiR-RCu-2G7_sJIINI1clz5DV7heZRZ6QO4ZgBjNiQ",
+          "mode": "list",
+          "cachedResultName": "Contact Numbers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fLiR-RCu-2G7_sJIINI1clz5DV7heZRZ6QO4ZgBjNiQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fLiR-RCu-2G7_sJIINI1clz5DV7heZRZ6QO4ZgBjNiQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1264,
+        -240
+      ],
+      "id": "3a5c76e5-f3ef-418e-a126-57e165e82d4f",
+      "name": "Lead List",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "r7MSDRwnOlfFvX8r",
+          "name": "Google Sheets account 11"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1fLiR-RCu-2G7_sJIINI1clz5DV7heZRZ6QO4ZgBjNiQ",
+          "mode": "list",
+          "cachedResultName": "Contact Numbers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fLiR-RCu-2G7_sJIINI1clz5DV7heZRZ6QO4ZgBjNiQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fLiR-RCu-2G7_sJIINI1clz5DV7heZRZ6QO4ZgBjNiQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -592,
+        -176
+      ],
+      "id": "e687b679-5dd2-4fc7-9d24-a6641296e4da",
+      "name": "Phone Number ID",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "kHiv6UtxGAuTDYRE",
+          "name": "Google Sheets account 12"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vapi.ai/call/phone",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\n  \"Content-Type\": \"application/json\",\n  \"Authorization\": \"\",\n  \"accept\": \"application/json,text/html,application/xhtml+xml,application/xml,text/*;q=0.9, image/*;q=0.8, */*;q=0.7\"\n}\n",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phoneNumberId\": \"{{ $json.phoneNumberId }}\", \n  \"customer\": {\n    \"number\": \"+{{ $json.phone }}\",\n    \"name\": \"{{ $json.vapi_customer_name }}\"\n  },\n  \"assistantId\": \"cb6a797b-58e4-40ff-9e2e-83f59adfca53\"\n}\n",
+        "options": {}
+      },
+      "name": "Vapi",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        304,
+        -240
+      ],
+      "id": "43fdd6ad-1aca-4bf0-b840-9767e3c3c6a1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = [];\n\nfor (const it of items) {\n  const r = it.json;\n\n  // 1) Originals\n  const phoneRaw = String(r['PhoneNumber'] ?? '').trim();   // keep EXACT as in sheet\n  const statusRaw = String(r['Status'] ?? '').trim();\n\n  // 2) Normalize for robust checks (remove spaces, keep digits, drop leading '+')\n  const phoneNorm = phoneRaw.replace(/\\s+/g, '').replace(/^\\+/, '');\n  const status = statusRaw.toLowerCase().replace(/\\s+/g, '-'); // handles \"not called\" / \"Not-called\" etc.\n\n  // 3) Pass if status is not-called AND PK/UAE numbers\n  const isTargetStatus = (status === 'not-called');\n  const isPkOrUae = phoneNorm.startsWith('92') || phoneNorm.startsWith('971');\n\n  if (isTargetStatus && isPkOrUae) {\n    out.push({\n      json: {\n        rowNumber: r['row_number'] ?? null,\n        phone: phoneRaw,                 // <-- EXACT same PhoneNumber as input\n        firstName: r['Name'] ?? '',\n        country: r['Country'] ?? ''\n      }\n    });\n  }\n}\n\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1040,
+        -240
+      ],
+      "id": "ff0b73b9-7888-4d03-83bf-77a5c2bd0ea7",
+      "name": "Not called (92 or 971)"
+    },
+    {
+      "parameters": {
+        "jsCode": "const first = (items[0] && items[0].json) || {};\nconst keys = Object.keys(first);\nconst norm = s => String(s).toLowerCase().replace(/\\s+/g,'');\n\nconst statusKey = keys.find(k => norm(k)==='status') || 'Status';\nconst idKey = keys.find(k => ['phonenumberid','phonenumberid','numberid','a'].includes(norm(k))) || 'Phone Number Id';\n\nconst active = items.filter(i => String(i.json[statusKey]||'').toLowerCase().trim()==='active');\nif (!active.length) throw new Error(`No ACTIVE rows in Phone Numbers (check column \"${statusKey}\")`);\n\nconst pick = active[Math.floor(Math.random()*active.length)];\nreturn [{ json: { phoneNumberId: String(pick.json[idKey]||'').trim() } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -368,
+        -176
+      ],
+      "id": "1e3c219c-2b72-4cda-b7a6-990e6012a1e6",
+      "name": "Active Phone ID"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 20
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1712,
+        -240
+      ],
+      "id": "d9851af8-de17-447f-a0e9-b4e227876d89",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1fLiR-RCu-2G7_sJIINI1clz5DV7heZRZ6QO4ZgBjNiQ",
+          "mode": "list",
+          "cachedResultName": "Contact Numbers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fLiR-RCu-2G7_sJIINI1clz5DV7heZRZ6QO4ZgBjNiQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fLiR-RCu-2G7_sJIINI1clz5DV7heZRZ6QO4ZgBjNiQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.customer.name }}",
+            "Status": "called",
+            "PhoneID": "={{ $json.phoneNumberId }}",
+            "Call-ID": "={{ $json.id }}",
+            "PhoneNumber": "={{ $json.match_phone }}",
+            "Demo": "={{ $json.customer.number }}"
+          },
+          "matchingColumns": [
+            "Name"
+          ],
+          "schema": [
+            {
+              "id": "Demo",
+              "displayName": "Demo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PhoneNumber",
+              "displayName": "PhoneNumber",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PhoneID",
+              "displayName": "PhoneID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Call-ID",
+              "displayName": "Call-ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reviewed",
+              "displayName": "Reviewed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Script",
+              "displayName": "Script",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Voice-URL",
+              "displayName": "Voice-URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Call Status",
+              "displayName": "Call Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rotation",
+              "displayName": "Rotation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Keywords",
+              "displayName": "Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interest",
+              "displayName": "Interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        992,
+        -272
+      ],
+      "id": "334a74fd-ce7c-4838-b6f5-636c3dff3f69",
+      "name": "Append or update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "kSZu7w28e4z2Uxds",
+          "name": "Google Sheets account 14"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * --- PURPOSE ---\n * Clean and truncate long names for VAPI.ai (max 40 chars)\n * Also ensure phone numbers are E.164 formatted\n */\n\nconst MAX_NAME_LEN = 40;\n\nfunction cleanName(name) {\n  if (!name) return 'Unknown';\n  let n = String(name)\n    .replace(/[^\\p{L}\\p{N}\\s.'-]/gu, '')   // keep letters/numbers/spaces\n    .replace(/\\s+/g, ' ')\n    .trim();\n\n  if (n.length > MAX_NAME_LEN) n = n.slice(0, MAX_NAME_LEN);\n  if (!n) n = 'Unknown';\n  return n;\n}\n\nfunction toE164(phone) {\n  if (!phone) return '';\n  const digits = String(phone).replace(/[^\\d+]/g, '');\n  return digits.startsWith('+') ? digits : ('+' + digits.replace(/^0+/, ''));\n}\n\nconst out = [];\nfor (const item of $input.all()) {\n  const row = item.json;\n  const cleanedName = cleanName(row.firstName || row.Name || '');\n  const cleanPhone = toE164(row.phone || row.PhoneNumber || '');\n\n  out.push({\n    json: {\n      ...row,\n      vapi_customer_name: cleanedName,\n      vapi_phone: cleanPhone\n    }\n  });\n}\n\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        -240
+      ],
+      "id": "c6a5c76b-8f0c-47d9-8a8e-983532b8b08b",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  let phone = String(item.json.customer?.number || '').trim();\n  phone = phone.replace(/[^\\d]/g, '');   // keep digits only (kills +, spaces, dashes)\n  item.json.match_phone = phone;         // key to match\n  item.json.demo_phone  = phone;         // what you want to show in Demo\n}\nreturn $input.all();\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        -240
+      ],
+      "id": "4e838559-457e-4f5e-91bd-92e08628e750",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1fLiR-RCu-2G7_sJIINI1clz5DV7heZRZ6QO4ZgBjNiQ",
+          "mode": "list",
+          "cachedResultName": "Contact Numbers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fLiR-RCu-2G7_sJIINI1clz5DV7heZRZ6QO4ZgBjNiQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fLiR-RCu-2G7_sJIINI1clz5DV7heZRZ6QO4ZgBjNiQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        528,
+        -416
+      ],
+      "id": "0486c773-9ba9-4a08-b5a8-4f5e38991149",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "DjLS68culU1EgtGb",
+          "name": "Google Sheets account 13"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "Demo",
+              "field2": "customer.number"
+            }
+          ]
+        },
+        "joinMode": "enrichInput2",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        768,
+        -288
+      ],
+      "id": "ffcc3032-71df-4227-89e6-43a558be8efe",
+      "name": "Merge1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Set constants": {
+      "main": [
+        [
+          {
+            "node": "Lead List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split In Batches": {
+      "main": [
+        [
+          {
+            "node": "Phone Number ID",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead List": {
+      "main": [
+        [
+          {
+            "node": "Not called (92 or 971)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Phone Number ID": {
+      "main": [
+        [
+          {
+            "node": "Active Phone ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vapi": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not called (92 or 971)": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Active Phone ID": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set constants",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Vapi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3e687bcd-d0c2-4fb7-8175-6118e3672f2d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3995614c53330b8235732b6439f4722022fa77b84f9cd17e44c49abe50c94c1f"
+  },
+  "id": "LtJL9wVqNyB12D8O",
+  "tags": []
+}
